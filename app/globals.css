@@ -1,77 +1,45 @@
-@import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined');
 @import 'tailwindcss';
 
-/* Local fonts */
-@font-face {
-  font-family: 'Jua';
-  src: url('/_fonts/Jua/Jua-Regular.ttf') format('truetype');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'Noto Sans';
-  src: url('/_fonts/Noto_Sans/NotoSans-Thin.ttf') format('truetype');
-  font-weight: 100;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Noto Sans';
-  src: url('/_fonts/Noto_Sans/NotoSans-Light.ttf') format('truetype');
-  font-weight: 300;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Noto Sans';
-  src: url('/_fonts/Noto_Sans/NotoSans-Regular.ttf') format('truetype');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Noto Sans';
-  src: url('/_fonts/Noto_Sans/NotoSans-Bold.ttf') format('truetype');
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Noto Sans';
-  src: url('/_fonts/Noto_Sans/NotoSans-ExtraBold.ttf') format('truetype');
-  font-weight: 800;
-  font-style: normal;
-  font-display: swap;
-}
-
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-  --font-jua: 'Jua', sans-serif;
-  --font-noto: 'Noto Sans', system-ui, -apple-system, 'Segoe UI', Roboto,
-    'Helvetica Neue', Arial, sans-serif;
-}
-
+/* ---------- Design tokens (Playful 2026) ---------- */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-}
-@theme {
-  --font-jua: var(--font-jua);
-  --font-sans: var(--font-noto);
+  --color-cream: #fff8ee;
+  --color-ink: #141414;
+  --color-muted: #3a3632;
+  --color-soft: #d9d3ca;
+  --color-tangerine: #ff6b1a;
+  --color-bubblegum: #ff8ad8;
+  --color-sun: #ffc21a;
+  --color-mint: #8be0c2;
+
+  --font-display: var(--font-bricolage), system-ui, sans-serif;
+  --font-sans: var(--font-dm-sans), system-ui, -apple-system, 'Segoe UI',
+    sans-serif;
+
+  --shadow-pop-sm: 4px 4px 0 var(--color-ink);
+  --shadow-pop: 5px 5px 0 var(--color-ink);
+  --shadow-pop-lg: 6px 6px 0 var(--color-ink);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+html {
+  background: var(--color-cream);
+  color: var(--color-ink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans), var(--font-noto), Arial, Helvetica, sans-serif;
+section[id] {
+  scroll-margin-top: 24px;
+}
+
+.font-display {
+  letter-spacing: -0.02em;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-tangerine);
+  outline-offset: 3px;
 }
