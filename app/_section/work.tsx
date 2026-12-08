@@ -1,10 +1,11 @@
 import Link from 'next/link';
-import { featuredProjects } from '../_data/projects';
+import { getFeaturedProjects } from '../_lib/projects';
 import ProjectCard from '../_components/project-card';
 import { Reveal } from '../_components/motion';
 import SectionTitle from './section-title';
 
-export default function Work() {
+export default async function Work() {
+  const featuredProjects = await getFeaturedProjects();
   return (
     <section id='work' className='mx-auto max-w-7xl px-6 py-16 md:px-8'>
       <SectionTitle

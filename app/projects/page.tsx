@@ -4,7 +4,7 @@ import SiteFooter from '../_section/site-footer';
 import Contact from '../_section/contact';
 import { Sparkle } from '../_components/icons';
 import { Parallax } from '../_components/motion';
-import { allTags, projects } from '../_data/projects';
+import { getProjects, tagsOf } from '../_lib/projects';
 import ProjectGrid from './project-grid';
 
 export const metadata: Metadata = {
@@ -12,7 +12,10 @@ export const metadata: Metadata = {
   description: 'Websites, web apps and WordPress builds by Front-end developer Pai Sapoo.',
 };
 
-export default function ProjectsPage() {
+export const revalidate = 3600; // keep in sync with REVALIDATE
+
+export default async function ProjectsPage() {
+  const projects = await getProjects();
   return (
     <div className='overflow-x-clip'>
       <SiteHeader />
@@ -33,7 +36,7 @@ export default function ProjectsPage() {
             turned from a design file into something real people use.
           </p>
         </section>
-        <ProjectGrid projects={projects} tags={allTags} />
+        <ProjectGrid projects={projects} tags={tagsOf(projects)} />
         <Contact />
       </main>
       <SiteFooter />

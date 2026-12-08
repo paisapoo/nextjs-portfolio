@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import localFont from 'next/font/local';
 
 import './globals.css';
+import { ScrollProgress } from './_components/motion';
 
 // Self-hosted variable fonts (public/_fonts) — no build-time network needed.
 const bricolage = localFont({
@@ -39,6 +40,7 @@ export default function RootLayout({
   return (
     <html lang='en' className={`${bricolage.variable} ${dmSans.variable}`}>
       <body className='bg-cream font-sans text-[17px] leading-relaxed text-ink antialiased'>
+        <ScrollProgress />
         {children}
       </body>
     </html>

@@ -9,6 +9,9 @@ import Toolkit from './_section/toolkit';
 import Contact from './_section/contact';
 import SiteFooter from './_section/site-footer';
 
+// Content comes from Firebase; refresh at most hourly (admin saves refresh instantly).
+export const revalidate = 3600;
+
 export default function Home() {
   return (
     <div className='overflow-x-clip'>

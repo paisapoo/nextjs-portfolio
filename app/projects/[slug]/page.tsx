@@ -6,20 +6,22 @@ import SiteHeader from '../../_section/site-header';
 import SiteFooter from '../../_section/site-footer';
 import Contact from '../../_section/contact';
 import { ArrowRight, Burst } from '../../_components/icons';
-import { Parallax, Reveal } from '../../_components/motion';
-import { getProject, projects } from '../../_data/projects';
+import { Parallax, Reveal, ScrollScale } from '../../_components/motion';
+import { getProject, getProjects } from '../../_lib/projects';
 
 type Props = { params: Promise<{ slug: string }> };
 
-export const dynamicParams = false;
+// New projects added in Firebase get their page on first visit.
+export const dynamicParams = true;
+export const revalidate = 3600;
 
-export function generateStaticParams() {
-  return projects.map((p) => ({ slug: p.slug }));
+export async function generateStaticParams() {
+  return (await getProjects()).map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const p = getProject(slug);
+  const p = await getProject(slug);
   if (!p) return {};
   return {
     title: `${p.title} — Pai Sapoo`,
@@ -30,8 +32,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ProjectPage({ params }: Props) {
   const { slug } = await params;
-  const p = getProject(slug);
+  const p = await getProject(slug);
   if (!p) notFound();
+  const projects = await getProjects();
 
   const index = projects.findIndex((x) => x.slug === p.slug);
   const next = projects[(index + 1) % projects.length];
@@ -41,7 +44,8 @@ export default async function ProjectPage({ params }: Props) {
     { label: 'Year', value: p.year },
     { label: 'My role', value: p.role },
     { label: 'Stack', value: p.tags.join(', ') },
-  ];
+  ].filter((f) => f.value);
+  const remote = (src?: string) => !!src && !src.startsWith('/');
 
   return (
     <div className='overflow-x-clip'>
@@ -59,11 +63,11 @@ export default async function ProjectPage({ params }: Props) {
             <Parallax speed={-40} className='absolute -top-4 right-6 hidden w-28 md:block'>
               <Burst className='w-full' />
             </Parallax>
-            <p className='font-display text-lg font-extrabold'>{p.client}</p>
+            {p.client && <p className='font-display text-lg font-extrabold'>{p.client}</p>}
             <h1 className='font-display mt-3 max-w-4xl text-[clamp(40px,6vw,80px)] leading-[0.98] font-extrabold'>
               {p.title}
             </h1>
-            <p className='mt-6 max-w-2xl text-xl'>{p.summary}</p>
+            {p.summary && <p className='mt-6 max-w-2xl text-xl whitespace-pre-line'>{p.summary}</p>}
             {p.liveUrl && (
               <a
                 href={p.liveUrl}
@@ -93,27 +97,39 @@ export default async function ProjectPage({ params }: Props) {
         </section>
 
         {/* Cover */}
+        {p.cover && (
         <section className='mx-auto max-w-7xl px-6 py-12 md:px-8'>
-          <Reveal className='relative flex aspect-[16/9] items-center justify-center overflow-hidden rounded-[28px] border-[2.5px] border-dashed border-ink bg-white text-center font-medium'>
-            {p.cover ? (
-              <Image src={p.cover} alt={`${p.title} — main screen`} fill priority sizes='(min-width: 1280px) 1216px, 100vw' className='object-cover' />
-            ) : (
-              '[Main project screenshot — 16:9]'
-            )}
-          </Reveal>
+          {/* full_img — shown at its natural proportions (works for tall full-page screenshots) */}
+          <ScrollScale from={0.88} className='overflow-hidden rounded-[28px] border-[2.5px] border-ink bg-white'>
+            <Image
+              src={p.cover}
+              alt={`${p.title} — full design`}
+              width={1600}
+              height={1000}
+              priority
+              unoptimized={remote(p.cover)}
+              sizes='(min-width: 1280px) 1216px, 100vw'
+              className='block h-auto w-full'
+            />
+          </ScrollScale>
         </section>
+        )}
 
         {/* Story */}
+        {(p.challenge || p.work.length > 0) && (
         <section className='mx-auto flex max-w-7xl flex-wrap gap-x-16 gap-y-10 px-6 py-8 md:px-8'>
+          {p.challenge && (
           <Reveal className='min-w-0 flex-[1_1_320px]'>
             <h2 className='font-display text-[clamp(30px,3.4vw,44px)] leading-[1.05] font-extrabold'>The challenge</h2>
-            <p className='mt-4 text-lg text-muted'>{p.challenge}</p>
+            <p className='mt-4 text-lg whitespace-pre-line text-muted'>{p.challenge}</p>
           </Reveal>
+          )}
+          {p.work.length > 0 && (
           <Reveal delay={0.1} className='min-w-0 flex-[999_1_480px]'>
             <h2 className='font-display text-[clamp(30px,3.4vw,44px)] leading-[1.05] font-extrabold'>What I did</h2>
             <ol className='mt-5 flex flex-col gap-4'>
               {p.work.map((w, i) => (
-                <li key={w} className='flex gap-4 rounded-2xl border-2 border-ink bg-white p-5'>
+                <li key={i} className='flex gap-4 rounded-2xl border-2 border-ink bg-white p-5'>
                   <span className='font-display text-xl font-extrabold text-tangerine'>
                     {String(i + 1).padStart(2, '0')}
                   </span>
@@ -122,9 +138,12 @@ export default async function ProjectPage({ params }: Props) {
               ))}
             </ol>
           </Reveal>
+          )}
         </section>
+        )}
 
         {/* Result */}
+        {p.result && (
         <section className='mx-auto max-w-7xl px-6 py-12 md:px-8'>
           <Reveal className='rounded-[28px] border-[2.5px] border-ink bg-ink p-8 text-cream md:p-12'>
             <p className='text-[13px] font-bold tracking-[0.12em] text-sun'>THE RESULT</p>
@@ -133,25 +152,24 @@ export default async function ProjectPage({ params }: Props) {
             </p>
           </Reveal>
         </section>
+        )}
 
         {/* Gallery */}
+        {gallery.length > 0 && (
         <section className='mx-auto max-w-7xl px-6 pb-12 md:px-8'>
           <div className='grid grid-cols-[repeat(auto-fit,minmax(min(100%,320px),1fr))] gap-6'>
-            {(gallery.length ? gallery : [null, null]).map((src, i) => (
+            {gallery.map((src, i) => (
               <Reveal
-                key={src ?? i}
+                key={src}
                 delay={i * 0.1}
-                className='relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-3xl border-[2.5px] border-dashed border-ink bg-white text-center text-sm font-medium'
+                className='relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-3xl border-[2.5px] border-ink bg-white text-center text-sm font-medium'
               >
-                {src ? (
-                  <Image src={src} alt={`${p.title} — screen ${i + 1}`} fill sizes='(min-width: 768px) 50vw, 100vw' className='object-cover' />
-                ) : (
-                  '[Extra screenshot — mobile view, detail, etc.]'
-                )}
+                <Image src={src} alt={`${p.title} — screen ${i + 1}`} fill unoptimized={remote(src)} sizes='(min-width: 768px) 50vw, 100vw' className='object-cover' />
               </Reveal>
             ))}
           </div>
         </section>
+        )}
 
         {/* Next */}
         <section className='mx-auto max-w-7xl px-6 pb-20 md:px-8'>

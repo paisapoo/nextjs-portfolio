@@ -1,10 +1,12 @@
 import { Fragment } from 'react';
-import { bandWords } from '../_data/profile';
+import { getSiteContent } from '../_lib/site-content';
 import { ScrollMarquee } from '../_components/motion';
 
 const stars = ['text-sun', 'text-bubblegum', 'text-tangerine'];
 
-export default function SkillBand() {
+export default async function SkillBand() {
+  const { bandWords } = await getSiteContent();
+  if (!bandWords.length) return null;
   // Repeat the words so the row is always wider than the screen while it slides.
   const words = [...bandWords, ...bandWords, ...bandWords];
   return (

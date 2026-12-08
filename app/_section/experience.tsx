@@ -1,7 +1,10 @@
-import { education, jobs, process } from '../_data/profile';
+import { getSiteContent } from '../_lib/site-content';
 import { Reveal } from '../_components/motion';
 
-export default function Experience() {
+const processColors = ['text-sun', 'text-bubblegum', 'text-tangerine', 'text-mint'];
+
+export default async function Experience() {
+  const { jobs, education, process } = await getSiteContent();
   return (
     <section id='experience' className='mx-auto max-w-7xl px-6 py-16 md:px-8'>
       <div className='flex flex-wrap gap-6'>
@@ -11,8 +14,11 @@ export default function Experience() {
           </h2>
           <ol className='mt-6'>
             {jobs.map((j, i) => (
-              <li
-                key={j.role}
+              <Reveal
+                as='li'
+                from='left'
+                delay={i * 0.12}
+                key={`${j.role}-${i}`}
                 className={`flex flex-wrap gap-x-7 gap-y-1.5 border-t-2 border-ink pt-6 ${i < jobs.length - 1 ? 'pb-6' : ''}`}
               >
                 <span className='flex-[0_0_140px]'>
@@ -31,31 +37,34 @@ export default function Experience() {
                     </ul>
                   )}
                 </div>
-              </li>
+              </Reveal>
             ))}
           </ol>
         </Reveal>
 
         <div className='flex flex-[1_1_340px] flex-col gap-6'>
-          <Reveal delay={0.1} className='rounded-[28px] border-[2.5px] border-ink bg-sun p-9'>
+          <Reveal delay={0.1} from='right' className='rounded-[28px] border-[2.5px] border-ink bg-sun p-9'>
             <h2 className='font-display mb-5 text-[32px] leading-[1.05] font-extrabold'>Education</h2>
             <div className='flex flex-col gap-3.5'>
-              {education.map((e) => (
-                <div key={e.title} className='rounded-2xl border-2 border-ink bg-cream px-4.5 py-4'>
+              {education.map((e, i) => (
+                <div key={`${e.title}-${i}`} className='rounded-2xl border-2 border-ink bg-cream px-4.5 py-4'>
                   <p className='text-[13px] font-bold'>
-                    {e.years} · GPA {e.gpa}
+                    {e.years}
+                    {e.gpa && ` · GPA ${e.gpa}`}
                   </p>
                   <p className='mt-1 leading-snug font-bold'>{e.title}</p>
                 </div>
               ))}
             </div>
           </Reveal>
-          <Reveal delay={0.2} className='rounded-[28px] border-[2.5px] border-ink bg-ink p-9 text-cream'>
+          <Reveal delay={0.2} from='right' className='rounded-[28px] border-[2.5px] border-ink bg-ink p-9 text-cream'>
             <h2 className='font-display mb-5 text-[28px] font-extrabold'>How I work</h2>
             <ol className='flex flex-col gap-4'>
-              {process.map((p) => (
-                <li key={p.no} className='flex gap-3.5'>
-                  <span className={`font-display text-xl font-extrabold ${p.color}`}>{p.no}</span>
+              {process.map((p, i) => (
+                <li key={i} className='flex gap-3.5'>
+                  <span className={`font-display text-xl font-extrabold ${processColors[i % processColors.length]}`}>
+                    {String(i + 1).padStart(2, '0')}
+                  </span>
                   <span>
                     <strong>{p.title}</strong>
                     <br />

@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import type { Project } from '../_data/projects';
 import ProjectCard from '../_components/project-card';
-import { Reveal } from '../_components/motion';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 
 export default function ProjectGrid({
   projects,
@@ -13,6 +13,7 @@ export default function ProjectGrid({
   tags: string[];
 }) {
   const [active, setActive] = useState<string | null>(null);
+  const reduce = useReducedMotion();
   const shown = active ? projects.filter((p) => p.tags.includes(active)) : projects;
   const chips = [null, ...tags];
 
@@ -42,11 +43,20 @@ export default function ProjectGrid({
       </p>
 
       <div className='grid grid-cols-[repeat(auto-fit,minmax(min(100%,380px),1fr))] gap-6'>
-        {shown.map((p, i) => (
-          <Reveal key={p.slug} delay={(i % 2) * 0.1}>
-            <ProjectCard project={p} />
-          </Reveal>
-        ))}
+        <AnimatePresence mode='popLayout' initial={false}>
+          {shown.map((p) => (
+            <motion.div
+              key={p.slug}
+              layout={!reduce}
+              initial={reduce ? false : { opacity: 0, scale: 0.9, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.9 }}
+              transition={{ type: 'spring', stiffness: 260, damping: 26 }}
+            >
+              <ProjectCard project={p} />
+            </motion.div>
+          ))}
+        </AnimatePresence>
       </div>
     </section>
   );

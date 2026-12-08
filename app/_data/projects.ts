@@ -14,14 +14,19 @@ export type Project = {
   color: 'bg-sun' | 'bg-bubblegum' | 'bg-tangerine' | 'bg-mint' | 'bg-white';
   featured?: boolean;
   liveUrl?: string;
+  /** Small preview image for cards (Firebase: pre_img) */
+  thumb?: string;
+  /** Large image for the project detail page (Firebase: full_img) */
   cover?: string;
   gallery?: string[];
   challenge: string;
   work: string[];
   result: string;
+  order?: number;
 };
 
-export const projects: Project[] = [
+// Fallback data — used only when Firebase can't be reached or has no projects.
+export const fallbackProjects: Project[] = [
   {
     slug: 'project-one',
     client: '[Client name]',
@@ -85,10 +90,3 @@ export const projects: Project[] = [
   },
 ];
 
-export const featuredProjects = projects.filter((p) => p.featured);
-
-export const allTags = Array.from(new Set(projects.flatMap((p) => p.tags))).sort();
-
-export function getProject(slug: string) {
-  return projects.find((p) => p.slug === slug);
-}
